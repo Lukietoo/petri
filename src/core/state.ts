@@ -62,10 +62,18 @@ export function encodeState(s: AppState): string {
   p.set("k", String(round(s.kill, 5)));
   p.set("c", s.palette);
   p.set("s", `${s.seedKind}.${s.seed}`);
+  if (s.map) p.set("m", "1");
   if (s.speed !== DEFAULTS.speed) p.set("v", String(s.speed));
   if (s.shade !== DEFAULTS.shade) p.set("sh", String(round(s.shade, 2)));
   if (s.resolution !== DEFAULTS.resolution) p.set("r", String(s.resolution));
   return p.toString();
+}
+
+/** Build a share link from current settings, even if the address hash is stale. */
+export function stateUrl(href: string, state: AppState): string {
+  const url = new URL(href);
+  url.hash = encodeState(state);
+  return url.href;
 }
 
 /** Parse a hash string back into a partial state, ignoring anything invalid. */
@@ -78,6 +86,8 @@ export function decodeState(hash: string): Partial<AppState> {
     const v = Number(raw);
     return Number.isFinite(v) ? clamp(v, LIMITS[field]) : undefined;
   };
+
+  if (p.get("m") === "1") out.map = true;
 
   const f = num("f", "feed");
   if (f !== undefined) out.feed = f;

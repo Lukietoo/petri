@@ -63,7 +63,7 @@ B eats A to make more of itself, A is fed in at rate **f**, and B dies off at ra
 - 🗺️ **Parameter map**: sweeps feed along Y and kill along X so every regime grows side by side, and one click picks the species under the cursor.
 - 🔤 **Grow a word**: type text and it gets planted in the dish as glyph outlines.
 - 🎨 **Seven stains**: low-contrast palettes with soft relief shading, designed to be easy to stare at.
-- 🔗 **Linkable dishes**: chemistry, stain and seed live in the URL hash.
+- 🔗 **Linkable dishes**: chemistry, stain, preset seed and parameter-map mode live in the URL hash. A link restarts the dish from these settings, rather than preserving live brush strokes, planted text or elapsed simulation time.
 - 📸 **Snapshots** to PNG, plus a zen mode (<kbd>H</kbd>) for screen recordings.
 - 🖥️ **Headless renderer** for wallpapers and CI-friendly images.
 

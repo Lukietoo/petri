@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PALETTES, hexToRgb, paletteUniform, sampleRamp } from "../src/core/palettes";
 import { PRESETS, nearestPreset, presetById } from "../src/core/presets";
 import { SEED_KINDS, coverage, makeSeed, rng } from "../src/core/seeds";
-import { DEFAULTS, MAP_RANGE, decodeState, encodeState, mapToParams } from "../src/core/state";
+import { DEFAULTS, MAP_RANGE, decodeState, encodeState, mapToParams, stateUrl } from "../src/core/state";
 
 describe("palettes", () => {
   it("parses hex colors", () => {
@@ -82,6 +82,23 @@ describe("state", () => {
     const s = { ...DEFAULTS, feed: 0.0367, kill: 0.0649, palette: "ember", seedKind: "ring" as const, seed: 4242, speed: 20 };
     const back = decodeState("#" + encodeState(s));
     expect(back).toMatchObject({ feed: 0.0367, kill: 0.0649, palette: "ember", seedKind: "ring", seed: 4242, speed: 20 });
+  });
+
+  it("round-trips active parameter maps and preserves legacy links", () => {
+    const s = { ...DEFAULTS, map: true, seedKind: "noise" as const, seed: 90 };
+    expect(decodeState(encodeState(s))).toMatchObject({ map: true, seedKind: "noise", seed: 90 });
+    expect(decodeState("f=0.0545&s=spots.42").map).toBeUndefined();
+    expect(decodeState("m=invalid").map).toBeUndefined();
+    expect(encodeState(DEFAULTS)).not.toContain("m=");
+  });
+
+  it("builds a share URL from live state rather than a stale address hash", () => {
+    const previous = "https://example.com/petri/?demo=1#f=0.0545&k=0.062&s=spots.42";
+    const state = { ...DEFAULTS, feed: 0.0367, kill: 0.0649, map: true, seedKind: "noise" as const, seed: 90 };
+    const url = new URL(stateUrl(previous, state));
+    expect(url.pathname).toBe("/petri/");
+    expect(url.search).toBe("?demo=1");
+    expect(decodeState(url.hash)).toMatchObject({ feed: 0.0367, kill: 0.0649, map: true, seedKind: "noise", seed: 90 });
   });
 
   it("ignores junk and clamps out-of-range values", () => {
