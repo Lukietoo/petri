@@ -2,7 +2,7 @@ import type { App } from "../app";
 import { PALETTES } from "../core/palettes";
 import { PRESETS, nearestPreset } from "../core/presets";
 import { SEED_KINDS } from "../core/seeds";
-import type { AppState } from "../core/state";
+import { stateUrl, type AppState } from "../core/state";
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 
@@ -102,8 +102,11 @@ export function mountPanel(app: App, toast: (msg: string) => void) {
   }
 
   async function share() {
+    // Flush the current settings, not the previous debounced address hash.
+    const url = stateUrl(location.href, app.state);
+    history.replaceState(null, "", url);
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(url);
       toast("link copied");
     } catch {
       toast("copy the address bar to share");
