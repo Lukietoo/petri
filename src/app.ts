@@ -12,6 +12,7 @@ export class App {
   private stops: Float32Array;
   private brush: Brush = { x: 0, y: 0, radius: 0, mode: 0 };
   private pointerDown = false;
+  private stopped = false;
   private erase = false;
   private listeners: Array<(s: AppState) => void> = [];
 
@@ -108,7 +109,14 @@ export class App {
     this.reseed(on ? "noise" : this.state.seedKind === "noise" ? "spots" : this.state.seedKind);
   }
 
+  /** The lost graphics context cannot reuse its existing GPU resources. */
+  stop() {
+    this.stopped = true;
+    this.pointerDown = false;
+  }
+
   private resize(force: boolean) {
+    if (this.stopped) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = Math.max(1, Math.round(window.innerWidth * dpr));
     const ch = Math.max(1, Math.round(window.innerHeight * dpr));
@@ -148,6 +156,7 @@ export class App {
   }
 
   frame() {
+    if (this.stopped) return;
     this.frames++;
     const s = this.state;
     const r = c01(s.brush / Math.max(1, window.innerHeight));
