@@ -134,7 +134,7 @@ export function mountPanel(app: App, toast: (msg: string) => void) {
 
   window.addEventListener("keydown", (e) => {
     const t = e.target as HTMLElement;
-    if (t.tagName === "INPUT" || t.tagName === "SELECT" || e.metaKey || e.ctrlKey) return;
+    if (document.body.classList.contains("failed") || t.tagName === "INPUT" || t.tagName === "SELECT" || e.metaKey || e.ctrlKey) return;
     const n = Number(e.key);
     if (n >= 1 && n <= PRESETS.length) app.applyPreset(PRESETS[n - 1].id);
     switch (e.key.toLowerCase()) {
