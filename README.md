@@ -60,7 +60,7 @@ B eats A to make more of itself, A is fed in at rate **f**, and B dies off at ra
 
 - 🧫 **Paint live.** Drag to inoculate, and shift-drag or right-drag to sterilise.
 - 🧬 **Nine species**: coral, mitosis, maze, spots, worms, holes, waves, chaos and u-skate. Press <kbd>1</kbd> to <kbd>9</kbd>.
-- 🗺️ **Parameter map**: sweeps feed along Y and kill along X so every regime grows side by side, and one click picks the species under the cursor.
+- 🗺️ **Parameter map**: sweeps feed along Y and kill along X so every regime grows side by side, and one click picks the species under the cursor. Leaving the map replants your original seed, even after you reload a shared map. Choosing a new seed shape exits the map.
 - 🔤 **Grow a word**: type text and it gets planted in the dish as glyph outlines.
 - 🎨 **Seven stains**: low-contrast palettes with soft relief shading, designed to be easy to stare at.
 - 🔗 **Linkable dishes**: chemistry, stain, preset seed and parameter-map mode live in the URL hash. A link restarts the dish from these settings, rather than preserving live brush strokes, planted text or elapsed simulation time. If WebGL loses its context, the app stops and offers a restart with the current settings; the live pattern cannot be restored.

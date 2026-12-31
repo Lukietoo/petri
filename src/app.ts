@@ -1,7 +1,7 @@
 import { Sim, type Brush } from "./gl/sim";
 import { PALETTES, paletteById, paletteUniform } from "./core/palettes";
 import { presetById } from "./core/presets";
-import { makeSeed } from "./core/seeds";
+import { makeSeed, type SeedKind } from "./core/seeds";
 import { DEFAULTS, mapToParams, type AppState } from "./core/state";
 
 export class App {
@@ -44,7 +44,10 @@ export class App {
     if (patch.palette && patch.palette !== prev.palette) {
       this.stops = paletteUniform(paletteById(patch.palette) ?? PALETTES[0]);
     }
-    if (patch.resolution !== undefined && patch.resolution !== prev.resolution) this.resize(true);
+    if (this.state.resolution !== prev.resolution || this.state.map !== prev.map ||
+        patch.seed !== undefined || patch.seedKind !== undefined) {
+      this.resize(true);
+    }
     this.emit();
   }
 
@@ -54,10 +57,9 @@ export class App {
   }
 
   /** Clear the dish and plant a fresh initial condition. */
-  reseed(kind = this.state.seedKind, seed = (Math.random() * 1e6) | 0) {
-    this.state = { ...this.state, seedKind: kind, seed };
-    this.sim.reset(this.sim.width, this.sim.height, makeSeed(kind, this.sim.width, this.sim.height, seed));
-    this.emit();
+  reseed(kind?: SeedKind, seed = (Math.random() * 1e6) | 0) {
+    // R refreshes the current mode. Choosing a shape plants it in the dish.
+    this.set({ seedKind: kind ?? this.state.seedKind, seed, map: !kind && this.state.map });
   }
 
   /** Seed the dish from rendered text (B where the glyphs are). */
@@ -102,11 +104,8 @@ export class App {
     return new Promise((res) => this.canvas.toBlob(res, "image/png"));
   }
 
-  /** Toggle the parameter map, reseeding so the whole dish shows every regime. */
   toggleMap() {
-    const on = !this.state.map;
-    this.set({ map: on });
-    this.reseed(on ? "noise" : this.state.seedKind === "noise" ? "spots" : this.state.seedKind);
+    this.set({ map: !this.state.map });
   }
 
   /** The lost graphics context cannot reuse its existing GPU resources. */
@@ -125,7 +124,10 @@ export class App {
     const sw = Math.max(16, Math.round(window.innerWidth * this.state.resolution));
     const sh = Math.max(16, Math.round(window.innerHeight * this.state.resolution));
     if (force || Math.abs(sw - this.sim.width) > 4 || Math.abs(sh - this.sim.height) > 4) {
-      this.sim.reset(sw, sh, makeSeed(this.state.seedKind, sw, sh, this.state.seed));
+      // Map mode needs full coverage. Use noise only for its texture, keeping
+      // the dish seed in the share link for every way back out of the map.
+      const kind = this.state.map ? "noise" : this.state.seedKind;
+      this.sim.reset(sw, sh, makeSeed(kind, sw, sh, this.state.seed));
     }
   }
 
@@ -146,7 +148,6 @@ export class App {
         // In map mode a click picks the (feed, kill) under the cursor.
         this.pointerDown = false;
         this.set({ ...mapToParams(this.brush.x, this.brush.y), map: false });
-        this.reseed("spots");
       }
     });
     c.addEventListener("pointermove", move);
