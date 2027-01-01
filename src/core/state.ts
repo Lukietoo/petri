@@ -81,8 +81,9 @@ export function decodeState(hash: string): Partial<AppState> {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
   const out: Partial<AppState> = {};
   const num = (key: string, field: keyof typeof LIMITS) => {
-    const raw = p.get(key);
-    if (raw === null) return undefined;
+    const raw = p.get(key)?.trim();
+    // Number("") is 0, so an empty value must count as missing, not as zero.
+    if (!raw) return undefined;
     const v = Number(raw);
     return Number.isFinite(v) ? clamp(v, LIMITS[field]) : undefined;
   };
@@ -107,7 +108,7 @@ export function decodeState(hash: string): Partial<AppState> {
   if (s) {
     const [kind, seed] = s.split(".");
     if ((SEED_KINDS as readonly string[]).includes(kind)) out.seedKind = kind as SeedKind;
-    const n = Number(seed);
+    const n = seed?.trim() ? Number(seed) : NaN;
     if (Number.isInteger(n) && n >= 0) out.seed = n;
   }
   return out;
