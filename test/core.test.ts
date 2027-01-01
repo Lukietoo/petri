@@ -111,6 +111,19 @@ describe("state", () => {
     expect(s.speed).toBe(40);
   });
 
+  it("treats empty values as missing instead of zero", () => {
+    // Number("") is 0, so a truncated link like "#f=&k=" used to set feed and kill to 0 and kill the dish.
+    const s = decodeState("f=&k=%20&v=&sh=&r=&s=spots.");
+    expect(s.feed).toBeUndefined();
+    expect(s.kill).toBeUndefined();
+    expect(s.speed).toBeUndefined();
+    expect(s.shade).toBeUndefined();
+    expect(s.resolution).toBeUndefined();
+    expect(s.seedKind).toBe("spots");
+    expect(s.seed).toBeUndefined();
+    expect(decodeState("s=ring.0").seed).toBe(0);
+  });
+
   it("maps uv corners to the map range corners", () => {
     expect(mapToParams(0, 0)).toEqual({ feed: MAP_RANGE.feed[0], kill: MAP_RANGE.kill[0] });
     expect(mapToParams(1, 1)).toEqual({ feed: MAP_RANGE.feed[1], kill: MAP_RANGE.kill[1] });
